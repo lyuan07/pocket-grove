@@ -1,0 +1,32 @@
+# Build output
+bin/
+obj/
+TestResults/
+.dotnet/
+.nuget/
+
+# Unity-generated files
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# IDE and operating-system files
+.idea/
+.vscode/
+.vs/
+*.csproj.user
+*.suo
+.DS_Store
+
+# Local secrets and service configuration
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
+
+
+
