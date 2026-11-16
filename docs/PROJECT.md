@@ -66,4 +66,3 @@ The project tests whether one person using AI can build and operate a measurable
 ## Build and outcome history
 
 - `docs/build-logs/2026-11-15-deterministic-puzzle-engine.md` — deterministic engine verified locally.
-

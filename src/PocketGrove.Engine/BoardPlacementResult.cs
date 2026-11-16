@@ -24,4 +24,3 @@ namespace PocketGrove.Engine
         public int ClearedLineCount => ClearedRows.Count + ClearedColumns.Count;
     }
 }
-

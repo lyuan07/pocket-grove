@@ -26,4 +26,3 @@ namespace PocketGrove.Engine
         public static IReadOnlyList<PieceDefinition> All => Pieces;
     }
 }
-

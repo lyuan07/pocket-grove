@@ -19,4 +19,3 @@ Pocket Grove is an original, Android-first block-placement puzzle paired with a 
 - A failed or unavailable external service must not block the puzzle loop.
 - Add tests for gameplay rules and important edge cases before connecting UI.
 - Record each meaningful milestone in a dated build log.
-

@@ -37,4 +37,3 @@ namespace PocketGrove.Engine
         public bool IsGameOver { get; }
     }
 }
-

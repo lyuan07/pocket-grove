@@ -14,4 +14,3 @@ exec "$dotnet_command" run \
   --project tests/PocketGrove.Engine.Tests/PocketGrove.Engine.Tests.csproj \
   --configfile NuGet.Config \
   "$@"
-

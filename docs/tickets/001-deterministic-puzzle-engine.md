@@ -63,5 +63,3 @@ A plain-C# engine can reproduce a run from a seed, validate piece placement, cle
 - **Status:** Approved for build
 - **Approved by:** Linda Yuan
 - **Approval date:** 2026-11-15
-
-
