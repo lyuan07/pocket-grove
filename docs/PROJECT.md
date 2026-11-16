@@ -61,8 +61,8 @@ The project tests whether one person using AI can build and operate a measurable
 
 ## Execution tickets
 
-- `docs/tickets/001-deterministic-puzzle-engine.md` — approved for build.
+- [GitHub issue #1 — deterministic 8×8 puzzle engine](https://github.com/lyuan07/pocket-grove/issues/1) — implemented and verified.
 
 ## Build and outcome history
 
-- `docs/build-logs/2026-11-15-deterministic-puzzle-engine.md` — deterministic engine verified locally.
+- `docs/build-logs/2026-11-15-deterministic-puzzle-engine.md` — deterministic engine verified and pushed to the private repository.

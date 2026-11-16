@@ -7,7 +7,7 @@ A plain-C# engine can reproduce a run from a seed, validate piece placement, cle
 ## Parent project
 
 - **Notion project:** [Pocket Grove](https://app.notion.com/p/40a1a8cbee9381f583e2d1659e92d3ab)
-- **Repository:** Private `pocket-grove` repository; GitHub URL pending restored authentication.
+- **Repository:** [lyuan07/pocket-grove](https://github.com/lyuan07/pocket-grove)
 
 ## Problem and evidence
 
