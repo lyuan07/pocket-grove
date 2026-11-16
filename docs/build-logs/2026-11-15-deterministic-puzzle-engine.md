@@ -14,4 +14,4 @@
 - **Evidence (commits/PR/issues/screenshots/user feedback):** [Private repository](https://github.com/lyuan07/pocket-grove); [engine commit](https://github.com/lyuan07/pocket-grove/commit/0f6e7bb7f13e6e61861eb5d5efb4f5ae700a09fe); [GitHub issue #1](https://github.com/lyuan07/pocket-grove/issues/1); passing test output; [Pocket Grove Notion project](https://app.notion.com/p/40a1a8cbee9381f583e2d1659e92d3ab).
 - **Confidentiality/publishing limits:** Private by default. No public release or live service connection was made.
 - **Next smallest experiment:** Install Unity and build the touch-interaction board using placeholder original art while preserving the tested engine boundary.
-- **Notion scorecard updated?** Pending final reconciliation after the repository push.
+- **Notion scorecard updated?** Yes — the [Pocket Grove project](https://app.notion.com/p/40a1a8cbee9381f583e2d1659e92d3ab) is `In progress`, links the private repository and issue, and records the Unity touch-board milestone as the next action.
