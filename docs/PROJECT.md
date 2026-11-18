@@ -35,7 +35,7 @@ The project tests whether one person using AI can build and operate a measurable
 - **Primary measure:** A player can launch the Android build and place a tray piece on the board through touch input without runtime errors.
 - **Supporting measures:** Gameplay rules and screen-to-grid mapping remain deterministic under automated tests.
 - **Measurement method:** Automated engine and adapter tests plus an Android emulator install, launch, render, and drag-placement smoke test.
-- **Current result:** Eight engine scenarios and three adapter scenarios pass. One Android drag-placement smoke test increased score from 0 to 2 and move count from 0 to 1 with no Unity error log. Full-run, rendered clear, combo, game-over, and restart behavior remain unverified. Player behavior remains not measured.
+- **Current result:** Eight engine scenarios and three adapter scenarios pass. On Android, one deterministic run reached game over after 26 moves at score 121; invalid placement left score, move count, and board state unchanged; line-clear and combo feedback matched the engine; and restart produced score 0, move 0, and a new nonzero seed. A Unity-editor full run and a simultaneous row-and-column clear render remain unverified. Player behavior remains not measured.
 
 ## Constraints and approval gates
 
@@ -56,16 +56,16 @@ The project tests whether one person using AI can build and operate a measurable
 
 ## Next smallest milestone
 
-- **Outcome:** The touch board passes the remaining end-to-end acceptance checks: a full run, illegal placement, a rendered simultaneous clear, combo display, game over, and restart.
-- **Why now:** The APK and first move work, but the interaction milestone is not complete until the entire run lifecycle is observed.
-- **Completion evidence:** Android emulator or device evidence for every unchecked item in GitHub issue #2, followed by a reviewed merge.
+- **Outcome:** The touch board passes its two remaining checks: a full run in the Unity editor and a rendered simultaneous row-and-column clear.
+- **Why now:** Android lifecycle behavior is verified; these two checks are the remaining evidence required by GitHub issue #2.
+- **Completion evidence:** Direct editor and rendered-clear evidence, followed by a reviewed merge.
 
 ## Execution tickets
 
 - [GitHub issue #1 — deterministic 8×8 puzzle engine](https://github.com/lyuan07/pocket-grove/issues/1) — implemented and verified.
-- [GitHub issue #2 — Unity touch-interaction board](https://github.com/lyuan07/pocket-grove/issues/2) — in progress; APK startup, rendering, and one legal placement are verified.
+- [GitHub issue #2 — Unity touch-interaction board](https://github.com/lyuan07/pocket-grove/issues/2) — in progress; the Android lifecycle is verified and two checks remain.
 
 ## Build and outcome history
 
 - `docs/build-logs/2026-11-15-deterministic-puzzle-engine.md` — deterministic engine verified and pushed to the private repository.
-- `docs/build-logs/2026-11-18-unity-touch-board.md` — Unity board compiled, packaged, installed, and smoke-tested on Android; full-run acceptance remains open.
+- `docs/build-logs/2026-11-18-unity-touch-board.md` — Unity board compiled, packaged, installed, and run to game over on Android; two acceptance checks remain open.

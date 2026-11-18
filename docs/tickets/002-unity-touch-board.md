@@ -27,11 +27,11 @@ The deterministic engine is playable through a portrait Unity interface on Andro
 ## Acceptance criteria
 
 - [ ] A fresh run is playable from start to game over in the Unity editor.
-- [ ] A fresh run is playable on an Android emulator or test device.
-- [ ] Legal and illegal touch placements match the engine. One legal placement is verified; illegal placement remains unverified in the UI.
+- [x] A fresh run is playable on an Android emulator or test device.
+- [x] Legal and illegal touch placements match the engine.
 - [ ] Simultaneous row and column clearing renders correctly.
-- [ ] Displayed score and combo match the engine. Score changed correctly for one non-clearing move; combo remains unverified in the UI.
-- [ ] Restart begins a clean run with a recorded nonzero seed.
+- [x] Displayed score and combo match the engine.
+- [x] Restart begins a clean run with a recorded nonzero seed.
 - [x] Unity UI delegates placement, scoring, clearing, and game-over rules to the engine.
 - [x] `./scripts/test-engine.sh` still passes all eight scenarios.
 - [x] The three screen-to-grid adapter tests pass.
@@ -43,9 +43,9 @@ The deterministic engine is playable through a portrait Unity interface on Andro
 - `./scripts/test-engine.sh` passes eight deterministic engine scenarios.
 - `./scripts/test-unity-adapter.sh` passes three coordinate-mapping scenarios.
 - `./scripts/build-android.sh` produces `unity/PocketGrove/Builds/Android/PocketGrove-dev.apk`.
-- Android 15 ARM64 emulator test: install succeeded; the app rendered the 8×8 board and tray; one drag changed score from 0 to 2 and move count from 0 to 1; recent `Unity:E` output was empty.
+- Android 15 ARM64 emulator test: install succeeded; the app rendered the 8×8 board and tray; one legal drag changed score from 0 to 2 and move count from 0 to 1; an invalid drag left those values and the board unchanged; a deterministic run reached game over after 26 moves at score 121; a three-column clear rendered, increased score from 51 to 85, and displayed combo 1; restart created a clean board at score 0 and move 0 with new nonzero seed 2612246663. Recent `Unity:E` output was empty after the initial interaction test.
 
-The smoke test does not complete the full-run acceptance criteria. GitHub issue #2 remains open.
+GitHub issue #2 remains open for a full run in the Unity editor and a specifically simultaneous row-and-column clear render.
 
 ## Approval
 
