@@ -1,0 +1,10 @@
+{
+  "name": "com.leveragelab.pocketgrove.unity-adapter",
+  "version": "0.1.0",
+  "displayName": "Pocket Grove Unity Adapter",
+  "description": "Pure C# coordinate mapping shared by the Unity touch layer and adapter tests.",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.leveragelab.pocketgrove.engine": "0.1.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "PocketGrove.UnityAdapter",
+  "rootNamespace": "PocketGrove.UnityAdapter",
+  "references": [
+    "PocketGrove.Engine"
+  ],
+  "autoReferenced": true,
+  "overrideReferences": false,
+  "noEngineReferences": true
+}

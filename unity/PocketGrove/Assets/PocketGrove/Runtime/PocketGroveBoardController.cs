@@ -1,0 +1,502 @@
+using System;
+using System.Collections.Generic;
+using PocketGrove.Engine;
+using PocketGrove.UnityAdapter;
+using UnityEngine;
+
+namespace PocketGrove.Gameplay
+{
+    public sealed class PocketGroveBoardController : MonoBehaviour
+    {
+        private const float ReferenceWidth = 1080f;
+        private const float ReferenceHeight = 1920f;
+        private const float CellSize = 112.5f;
+
+        private static readonly Rect BoardRect = new Rect(90f, 300f, 900f, 900f);
+        private static readonly Color BackgroundColor = new Color(0.055f, 0.075f, 0.09f);
+        private static readonly Color PanelColor = new Color(0.105f, 0.14f, 0.16f);
+        private static readonly Color EmptyCellColor = new Color(0.16f, 0.21f, 0.23f);
+        private static readonly Color FilledCellColor = new Color(0.38f, 0.82f, 0.64f);
+        private static readonly Color PreviewLegalColor = new Color(0.55f, 0.95f, 0.66f, 0.72f);
+        private static readonly Color PreviewIllegalColor = new Color(0.95f, 0.35f, 0.35f, 0.68f);
+        private static readonly Color AccentColor = new Color(0.98f, 0.75f, 0.28f);
+
+        private readonly List<int> _flashRows = new List<int>();
+        private readonly List<int> _flashColumns = new List<int>();
+
+        private PuzzleGame _game = null!;
+        private BoardCoordinateMapper _coordinateMapper = null!;
+        private int _dragTrayIndex = -1;
+        private Vector2 _pointerReference;
+        private GridPosition _previewOrigin;
+        private bool _hasPreviewOrigin;
+        private bool _previewIsLegal;
+        private float _clearFlashUntil;
+        private string _message = "Drag a piece onto the board";
+        private uint _seed;
+
+        private Texture2D _backgroundTexture = null!;
+        private Texture2D _panelTexture = null!;
+        private Texture2D _emptyCellTexture = null!;
+        private Texture2D _filledCellTexture = null!;
+        private Texture2D _legalPreviewTexture = null!;
+        private Texture2D _illegalPreviewTexture = null!;
+        private Texture2D _accentTexture = null!;
+        private GUIStyle _titleStyle = null!;
+        private GUIStyle _scoreStyle = null!;
+        private GUIStyle _bodyStyle = null!;
+        private GUIStyle _centerStyle = null!;
+        private GUIStyle _buttonStyle = null!;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void EnsureControllerExists()
+        {
+            if (FindFirstObjectByType<PocketGroveBoardController>() != null)
+            {
+                return;
+            }
+
+            var host = new GameObject("Pocket Grove Game");
+            host.AddComponent<PocketGroveBoardController>();
+        }
+
+        private void Awake()
+        {
+            Application.targetFrameRate = 60;
+            Screen.orientation = ScreenOrientation.Portrait;
+            _coordinateMapper = new BoardCoordinateMapper(BoardRect.x, BoardRect.y, CellSize);
+            CreateVisualResources();
+            StartNewGame();
+        }
+
+        private void OnDestroy()
+        {
+            Destroy(_backgroundTexture);
+            Destroy(_panelTexture);
+            Destroy(_emptyCellTexture);
+            Destroy(_filledCellTexture);
+            Destroy(_legalPreviewTexture);
+            Destroy(_illegalPreviewTexture);
+            Destroy(_accentTexture);
+        }
+
+        private void Update()
+        {
+            if (!TryReadPointer(out var screenPosition, out var pressed, out var held, out var released))
+            {
+                return;
+            }
+
+            _pointerReference = ScreenToReference(screenPosition);
+
+            if (pressed && !_game.IsGameOver)
+            {
+                BeginDrag(_pointerReference);
+            }
+
+            if (_dragTrayIndex < 0)
+            {
+                return;
+            }
+
+            if (held)
+            {
+                RefreshPreview();
+            }
+
+            if (released)
+            {
+                CompleteDrag();
+            }
+        }
+
+        private void OnGUI()
+        {
+            EnsureStyles();
+
+            var oldMatrix = GUI.matrix;
+            var oldColor = GUI.color;
+            var scale = GetReferenceScale();
+            var offset = GetReferenceOffset(scale);
+            GUI.matrix = Matrix4x4.TRS(new Vector3(offset.x, offset.y, 0f), Quaternion.identity, new Vector3(scale, scale, 1f));
+
+            GUI.DrawTexture(new Rect(0f, 0f, ReferenceWidth, ReferenceHeight), _backgroundTexture);
+            GUI.Label(new Rect(60f, 54f, 960f, 92f), "POCKET GROVE", _titleStyle);
+            GUI.Label(new Rect(60f, 145f, 470f, 70f), $"Score  {_game.Score}", _scoreStyle);
+            GUI.Label(new Rect(550f, 145f, 470f, 70f), $"Combo  {_game.Combo}", _scoreStyle);
+            GUI.Label(new Rect(60f, 220f, 960f, 52f), $"Seed {_seed}  •  Move {_game.MoveCount}", _centerStyle);
+
+            DrawBoard();
+            DrawTray();
+
+            GUI.Label(new Rect(60f, 1660f, 960f, 72f), _message, _centerStyle);
+            GUI.Label(new Rect(80f, 1745f, 920f, 80f), "Place all three pieces to refresh the tray. Complete rows and columns to build a combo.", _bodyStyle);
+
+            if (_game.IsGameOver)
+            {
+                DrawGameOver();
+            }
+
+            GUI.color = oldColor;
+            GUI.matrix = oldMatrix;
+        }
+
+        private void DrawBoard()
+        {
+            GUI.DrawTexture(new Rect(BoardRect.x - 18f, BoardRect.y - 18f, BoardRect.width + 36f, BoardRect.height + 36f), _panelTexture);
+
+            for (var row = 0; row < _game.Board.Height; row++)
+            {
+                for (var column = 0; column < _game.Board.Width; column++)
+                {
+                    var cellRect = CellRect(row, column, 5f);
+                    var occupied = _game.Board.IsOccupied(new GridPosition(row, column));
+                    GUI.DrawTexture(cellRect, occupied ? _filledCellTexture : _emptyCellTexture);
+                }
+            }
+
+            if (_dragTrayIndex >= 0 && _hasPreviewOrigin)
+            {
+                var piece = _game.Tray[_dragTrayIndex];
+                if (piece != null)
+                {
+                    DrawPieceOnBoard(piece, _previewOrigin, _previewIsLegal ? _legalPreviewTexture : _illegalPreviewTexture);
+                }
+            }
+
+            if (Time.unscaledTime < _clearFlashUntil)
+            {
+                var remaining = Mathf.Clamp01((_clearFlashUntil - Time.unscaledTime) / 0.42f);
+                var oldColor = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, remaining * 0.78f);
+                foreach (var row in _flashRows)
+                {
+                    GUI.DrawTexture(new Rect(BoardRect.x, BoardRect.y + (row * CellSize), BoardRect.width, CellSize), _accentTexture);
+                }
+
+                foreach (var column in _flashColumns)
+                {
+                    GUI.DrawTexture(new Rect(BoardRect.x + (column * CellSize), BoardRect.y, CellSize, BoardRect.height), _accentTexture);
+                }
+
+                GUI.color = oldColor;
+            }
+        }
+
+        private void DrawTray()
+        {
+            GUI.Label(new Rect(60f, 1240f, 960f, 64f), "YOUR PIECES", _scoreStyle);
+
+            for (var index = 0; index < 3; index++)
+            {
+                var slotRect = TraySlotRect(index);
+                GUI.DrawTexture(slotRect, _panelTexture);
+                var piece = _game.Tray[index];
+                if (piece == null || index == _dragTrayIndex)
+                {
+                    continue;
+                }
+
+                DrawPieceInRect(piece, slotRect, _filledCellTexture, 58f);
+            }
+
+            if (_dragTrayIndex >= 0)
+            {
+                var piece = _game.Tray[_dragTrayIndex];
+                if (piece != null)
+                {
+                    DrawPieceCentered(piece, _pointerReference, _previewIsLegal ? _legalPreviewTexture : _illegalPreviewTexture, 82f);
+                }
+            }
+        }
+
+        private void DrawGameOver()
+        {
+            GUI.DrawTexture(new Rect(120f, 650f, 840f, 520f), _panelTexture);
+            GUI.Label(new Rect(180f, 720f, 720f, 90f), "GROVE FULL", _titleStyle);
+            GUI.Label(new Rect(180f, 825f, 720f, 120f), $"Final score: {_game.Score}\nMoves: {_game.MoveCount}", _centerStyle);
+            if (GUI.Button(new Rect(300f, 995f, 480f, 100f), "START A NEW RUN", _buttonStyle))
+            {
+                StartNewGame();
+            }
+        }
+
+        private void BeginDrag(Vector2 pointer)
+        {
+            for (var index = 0; index < 3; index++)
+            {
+                if (_game.Tray[index] != null && TraySlotRect(index).Contains(pointer))
+                {
+                    _dragTrayIndex = index;
+                    _message = "Release over the board to place";
+                    RefreshPreview();
+                    return;
+                }
+            }
+        }
+
+        private void RefreshPreview()
+        {
+            var piece = _game.Tray[_dragTrayIndex];
+            if (piece == null)
+            {
+                CancelDrag();
+                return;
+            }
+
+            GetPieceSize(piece, out var rows, out var columns);
+            _hasPreviewOrigin = _coordinateMapper.TryMapPieceCenter(
+                _pointerReference.x,
+                _pointerReference.y,
+                rows,
+                columns,
+                out _previewOrigin);
+            _previewIsLegal = _hasPreviewOrigin && _game.Board.CanPlace(piece, _previewOrigin);
+        }
+
+        private void CompleteDrag()
+        {
+            if (!_previewIsLegal)
+            {
+                _message = "That piece does not fit there";
+                CancelDrag();
+                return;
+            }
+
+            var result = _game.PlacePiece(_dragTrayIndex, _previewOrigin);
+            _flashRows.Clear();
+            _flashRows.AddRange(result.Placement.ClearedRows);
+            _flashColumns.Clear();
+            _flashColumns.AddRange(result.Placement.ClearedColumns);
+
+            if (result.Placement.ClearedLineCount > 0)
+            {
+                _clearFlashUntil = Time.unscaledTime + 0.42f;
+                _message = result.Combo > 1
+                    ? $"Combo {result.Combo}! +{result.ScoreDelta}"
+                    : $"Line clear! +{result.ScoreDelta}";
+            }
+            else
+            {
+                _message = result.TrayRefreshed ? "New pieces are ready" : $"Placed +{result.ScoreDelta}";
+            }
+
+            if (result.IsGameOver)
+            {
+                _message = "No remaining piece fits";
+            }
+
+            CancelDrag(false);
+        }
+
+        private void CancelDrag(bool resetMessage = false)
+        {
+            _dragTrayIndex = -1;
+            _hasPreviewOrigin = false;
+            _previewIsLegal = false;
+            if (resetMessage)
+            {
+                _message = "Drag a piece onto the board";
+            }
+        }
+
+        private void StartNewGame()
+        {
+            var ticks = unchecked((uint)DateTime.UtcNow.Ticks);
+            _seed = ticks ^ unchecked((uint)Environment.TickCount);
+            if (_seed == 0)
+            {
+                _seed = 1;
+            }
+
+            _game = new PuzzleGame(_seed);
+            _flashRows.Clear();
+            _flashColumns.Clear();
+            _clearFlashUntil = 0f;
+            _message = "Drag a piece onto the board";
+            CancelDrag();
+        }
+
+        private static Rect TraySlotRect(int index)
+        {
+            return new Rect(50f + (index * 340f), 1320f, 300f, 285f);
+        }
+
+        private static Rect CellRect(int row, int column, float inset)
+        {
+            return new Rect(
+                BoardRect.x + (column * CellSize) + inset,
+                BoardRect.y + (row * CellSize) + inset,
+                CellSize - (inset * 2f),
+                CellSize - (inset * 2f));
+        }
+
+        private void DrawPieceOnBoard(PieceDefinition piece, GridPosition origin, Texture texture)
+        {
+            foreach (var relative in piece.Cells)
+            {
+                var row = origin.Row + relative.Row;
+                var column = origin.Column + relative.Column;
+                if (row < 0 || row >= 8 || column < 0 || column >= 8)
+                {
+                    continue;
+                }
+
+                GUI.DrawTexture(CellRect(row, column, 8f), texture);
+            }
+        }
+
+        private static void DrawPieceInRect(PieceDefinition piece, Rect bounds, Texture texture, float cellSize)
+        {
+            GetPieceSize(piece, out var rows, out var columns);
+            var width = columns * cellSize;
+            var height = rows * cellSize;
+            var topLeft = new Vector2(bounds.center.x - (width * 0.5f), bounds.center.y - (height * 0.5f));
+            DrawPieceAt(piece, topLeft, texture, cellSize);
+        }
+
+        private static void DrawPieceCentered(PieceDefinition piece, Vector2 center, Texture texture, float cellSize)
+        {
+            GetPieceSize(piece, out var rows, out var columns);
+            var topLeft = new Vector2(center.x - (columns * cellSize * 0.5f), center.y - (rows * cellSize * 0.5f));
+            DrawPieceAt(piece, topLeft, texture, cellSize);
+        }
+
+        private static void DrawPieceAt(PieceDefinition piece, Vector2 topLeft, Texture texture, float cellSize)
+        {
+            foreach (var cell in piece.Cells)
+            {
+                GUI.DrawTexture(
+                    new Rect(
+                        topLeft.x + (cell.Column * cellSize) + 4f,
+                        topLeft.y + (cell.Row * cellSize) + 4f,
+                        cellSize - 8f,
+                        cellSize - 8f),
+                    texture);
+            }
+        }
+
+        private static void GetPieceSize(PieceDefinition piece, out int rows, out int columns)
+        {
+            rows = 0;
+            columns = 0;
+            foreach (var cell in piece.Cells)
+            {
+                rows = Math.Max(rows, cell.Row + 1);
+                columns = Math.Max(columns, cell.Column + 1);
+            }
+        }
+
+        private Vector2 ScreenToReference(Vector2 screenPosition)
+        {
+            var scale = GetReferenceScale();
+            var offset = GetReferenceOffset(scale);
+            return new Vector2(
+                (screenPosition.x - offset.x) / scale,
+                ((Screen.height - screenPosition.y) - offset.y) / scale);
+        }
+
+        private static float GetReferenceScale()
+        {
+            return Mathf.Min(Screen.width / ReferenceWidth, Screen.height / ReferenceHeight);
+        }
+
+        private static Vector2 GetReferenceOffset(float scale)
+        {
+            return new Vector2(
+                (Screen.width - (ReferenceWidth * scale)) * 0.5f,
+                (Screen.height - (ReferenceHeight * scale)) * 0.5f);
+        }
+
+        private static bool TryReadPointer(
+            out Vector2 position,
+            out bool pressed,
+            out bool held,
+            out bool released)
+        {
+            if (Input.touchCount > 0)
+            {
+                var touch = Input.GetTouch(0);
+                position = touch.position;
+                pressed = touch.phase == TouchPhase.Began;
+                held = touch.phase == TouchPhase.Began || touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary;
+                released = touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled;
+                return true;
+            }
+
+            position = Input.mousePosition;
+            pressed = Input.GetMouseButtonDown(0);
+            held = Input.GetMouseButton(0);
+            released = Input.GetMouseButtonUp(0);
+            return pressed || held || released;
+        }
+
+        private void CreateVisualResources()
+        {
+            _backgroundTexture = MakeTexture(BackgroundColor);
+            _panelTexture = MakeTexture(PanelColor);
+            _emptyCellTexture = MakeTexture(EmptyCellColor);
+            _filledCellTexture = MakeTexture(FilledCellColor);
+            _legalPreviewTexture = MakeTexture(PreviewLegalColor);
+            _illegalPreviewTexture = MakeTexture(PreviewIllegalColor);
+            _accentTexture = MakeTexture(AccentColor);
+        }
+
+        private void EnsureStyles()
+        {
+            if (_titleStyle != null)
+            {
+                return;
+            }
+
+            _titleStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 58,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = Color.white }
+            };
+            _scoreStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 40,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = AccentColor }
+            };
+            _bodyStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 28,
+                wordWrap = true,
+                normal = { textColor = new Color(0.75f, 0.82f, 0.84f) }
+            };
+            _centerStyle = new GUIStyle(_bodyStyle)
+            {
+                fontSize = 30,
+                normal = { textColor = Color.white }
+            };
+            _buttonStyle = new GUIStyle(GUI.skin.button)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 30,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = BackgroundColor, background = _accentTexture },
+                hover = { textColor = BackgroundColor, background = _accentTexture },
+                active = { textColor = Color.white, background = _filledCellTexture }
+            };
+        }
+
+        private static Texture2D MakeTexture(Color color)
+        {
+            var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false)
+            {
+                name = "Pocket Grove UI Color",
+                hideFlags = HideFlags.HideAndDontSave,
+                filterMode = FilterMode.Point
+            };
+            texture.SetPixel(0, 0, color);
+            texture.Apply();
+            return texture;
+        }
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "PocketGrove.Editor",
+  "rootNamespace": "PocketGrove.Editor",
+  "references": [
+    "PocketGrove.Gameplay"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true,
+  "overrideReferences": false,
+  "noEngineReferences": false
+}

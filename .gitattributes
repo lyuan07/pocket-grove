@@ -1,0 +1,4 @@
+# Unity serializes empty YAML and metadata values with trailing spaces.
+*.meta -whitespace
+*.unity -whitespace
+unity/PocketGrove/ProjectSettings/** -whitespace

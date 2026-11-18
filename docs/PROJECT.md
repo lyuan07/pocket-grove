@@ -23,18 +23,19 @@ The project tests whether one person using AI can build and operate a measurable
 
 **Current scope**
 
-- Deterministic 8×8 puzzle engine with three-piece trays, placement, simultaneous row and column clearing, scoring, combos, and game-over detection.
+- A Unity 6.3 LTS portrait prototype that exposes the deterministic 8×8 engine through three draggable tray pieces, legal and illegal placement feedback, scoring, combos, line-clear feedback, tray refresh, game over, and restart.
+- Android development builds for ARM64 using IL2CPP.
 
 **Not in scope**
 
-- Unity UI, finished art, creature progression, real ads, accounts, cloud saves, backend services, gacha, energy limits, live events, or publishing.
+- Finished art, creature progression, saved games, analytics, real or simulated ads, accounts, cloud services, chance rewards, energy limits, live events, or publishing.
 
 ## Success measures
 
-- **Primary measure:** Relevant gameplay-rule tests pass deterministically.
-- **Supporting measures:** Playable-build replay rate, session length, fairness feedback, and creature interaction are not measured in this milestone.
-- **Measurement method:** Automated engine tests now; permissioned playtesting after a playable build exists.
-- **Current result:** Eight deterministic engine scenarios pass locally. Player behavior remains not measured.
+- **Primary measure:** A player can launch the Android build and place a tray piece on the board through touch input without runtime errors.
+- **Supporting measures:** Gameplay rules and screen-to-grid mapping remain deterministic under automated tests.
+- **Measurement method:** Automated engine and adapter tests plus an Android emulator install, launch, render, and drag-placement smoke test.
+- **Current result:** Eight engine scenarios and three adapter scenarios pass. One Android drag-placement smoke test increased score from 0 to 2 and move count from 0 to 1 with no Unity error log. Player behavior remains not measured.
 
 ## Constraints and approval gates
 
@@ -50,19 +51,21 @@ The project tests whether one person using AI can build and operate a measurable
 ## Open questions and assumptions
 
 - **Assumption:** Android is the first production platform.
-- **Assumption:** Unity will host the UI, while the core engine remains plain C#.
+- **Verified:** Unity hosts the prototype UI while the core engine remains plain C#.
 - **Unknown:** Final visual identity, creature design, sound direction, and progression pacing.
 
 ## Next smallest milestone
 
-- **Outcome:** A compiled deterministic engine with passing tests for seed replay, placement, clearing, scoring, tray refresh, and game-over detection.
-- **Why now:** Every later system depends on stable, replayable puzzle rules.
-- **Completion evidence:** Test output, source commit, and an updated build log.
+- **Outcome:** Completing a puzzle run creates visible food or bond progress for one placeholder creature with a small number of growth states.
+- **Why now:** The puzzle is playable; the next product hypothesis is whether creature progress gives the player a reason to start another run.
+- **Completion evidence:** A saved puzzle-to-creature reward transition, a repeatable test path, and one permissioned playtest observation.
 
 ## Execution tickets
 
 - [GitHub issue #1 — deterministic 8×8 puzzle engine](https://github.com/lyuan07/pocket-grove/issues/1) — implemented and verified.
+- [GitHub issue #2 — Unity touch-interaction board](https://github.com/lyuan07/pocket-grove/issues/2) — implemented and verified on an Android emulator.
 
 ## Build and outcome history
 
 - `docs/build-logs/2026-11-15-deterministic-puzzle-engine.md` — deterministic engine verified and pushed to the private repository.
+- `docs/build-logs/2026-11-18-unity-touch-board.md` — Unity board compiled, packaged, installed, and interaction-tested on Android.

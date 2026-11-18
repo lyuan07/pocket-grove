@@ -1,0 +1,7 @@
+{
+  "name": "com.leveragelab.pocketgrove.engine",
+  "version": "0.1.0",
+  "displayName": "Pocket Grove Engine",
+  "description": "Unity-independent deterministic puzzle rules for Pocket Grove.",
+  "unity": "6000.3"
+}

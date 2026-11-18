@@ -1,0 +1,11 @@
+{
+  "name": "PocketGrove.Gameplay",
+  "rootNamespace": "PocketGrove.Gameplay",
+  "references": [
+    "PocketGrove.Engine",
+    "PocketGrove.UnityAdapter"
+  ],
+  "autoReferenced": true,
+  "overrideReferences": false,
+  "noEngineReferences": false
+}

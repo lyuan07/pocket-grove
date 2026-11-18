@@ -1,0 +1,7 @@
+{
+  "name": "PocketGrove.Engine",
+  "rootNamespace": "PocketGrove.Engine",
+  "autoReferenced": true,
+  "overrideReferences": false,
+  "noEngineReferences": true
+}

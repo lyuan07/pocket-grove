@@ -1,29 +1,34 @@
-# Build output
-bin/
-obj/
-TestResults/
-.dotnet/
-.nuget/
-
-# Unity-generated files
+# Unity-generated directories
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
+[Bb]in/
 [Bb]uild/
 [Bb]uilds/
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+.utmp/
 
 # IDE and operating-system files
+.DS_Store
 .idea/
 .vscode/
-.vs/
 *.csproj.user
+*.csproj.meta
+*.sln
 *.suo
-.DS_Store
+**/[Bb]in.meta
+**/[Oo]bj.meta
 
-# Local secrets and service configuration
-.env
-.env.*
-google-services.json
-GoogleService-Info.plist
+# Repository-local .NET caches
+.dotnet/
+.nuget/
+
+# Mobile build artifacts
+*.apk
+*.aab
+*.ipa
+
+# Local Unity batch logs
+unity-*.log
