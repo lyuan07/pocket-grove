@@ -26,14 +26,17 @@ The deterministic engine is playable through a portrait Unity interface on Andro
 
 ## Acceptance criteria
 
-- [x] Unity compiles the existing engine as a local package without changing its behavior.
-- [x] The board and three tray pieces render correctly in portrait orientation.
-- [x] A drag maps to the correct engine cell and a legal placement changes board, score, and move state.
-- [x] Screen-to-grid mapping is covered by dependency-free automated tests.
-- [x] The Android ARM64 development APK builds and installs.
-- [x] An emulator smoke test launches the app and completes one drag placement without Unity errors.
-- [x] Existing engine tests continue to pass.
-- [x] Build and recovery commands are documented.
+- [ ] A fresh run is playable from start to game over in the Unity editor.
+- [ ] A fresh run is playable on an Android emulator or test device.
+- [ ] Legal and illegal touch placements match the engine. One legal placement is verified; illegal placement remains unverified in the UI.
+- [ ] Simultaneous row and column clearing renders correctly.
+- [ ] Displayed score and combo match the engine. Score changed correctly for one non-clearing move; combo remains unverified in the UI.
+- [ ] Restart begins a clean run with a recorded nonzero seed.
+- [x] Unity UI delegates placement, scoring, clearing, and game-over rules to the engine.
+- [x] `./scripts/test-engine.sh` still passes all eight scenarios.
+- [x] The three screen-to-grid adapter tests pass.
+- [x] No Block Blast or Pokémon assets, names, UI, or copied code appear.
+- [x] The implementation and build log are committed and pushed to the private repository branch.
 
 ## Verification
 
@@ -41,6 +44,8 @@ The deterministic engine is playable through a portrait Unity interface on Andro
 - `./scripts/test-unity-adapter.sh` passes three coordinate-mapping scenarios.
 - `./scripts/build-android.sh` produces `unity/PocketGrove/Builds/Android/PocketGrove-dev.apk`.
 - Android 15 ARM64 emulator test: install succeeded; the app rendered the 8×8 board and tray; one drag changed score from 0 to 2 and move count from 0 to 1; recent `Unity:E` output was empty.
+
+The smoke test does not complete the full-run acceptance criteria. GitHub issue #2 remains open.
 
 ## Approval
 
