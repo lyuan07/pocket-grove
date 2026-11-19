@@ -14,7 +14,9 @@ namespace PocketGrove.Engine.Tests
             {
                 Run("same seed produces same trays", SameSeedProducesSameTrays);
                 Run("invalid placement leaves board unchanged", InvalidPlacementLeavesBoardUnchanged);
+                Run("diagonal piece occupies only diagonal cells", DiagonalPieceOccupiesOnlyDiagonalCells);
                 Run("completed row clears and scores", CompletedRowClearsAndScores);
+                Run("completed column clears and scores", CompletedColumnClearsAndScores);
                 Run("row and column clear simultaneously", RowAndColumnClearSimultaneously);
                 Run("consecutive clears earn and reset combo", ConsecutiveClearsEarnAndResetCombo);
                 Run("tray refreshes after third piece", TrayRefreshesAfterThirdPiece);
@@ -63,6 +65,18 @@ namespace PocketGrove.Engine.Tests
             Equal(1, board.OccupiedCellCount(), "Rejected placement changed the board.");
         }
 
+        private static void DiagonalPieceOccupiesOnlyDiagonalCells()
+        {
+            var board = new BoardState();
+            board.Place(PieceLibrary.DiagonalDownRight, new GridPosition(2, 3));
+
+            Equal(2, board.OccupiedCellCount(), "Diagonal piece should occupy exactly two cells.");
+            True(board.IsOccupied(new GridPosition(2, 3)), "Diagonal piece is missing its upper-left cell.");
+            True(board.IsOccupied(new GridPosition(3, 4)), "Diagonal piece is missing its lower-right cell.");
+            False(board.IsOccupied(new GridPosition(2, 4)), "Diagonal piece filled its upper-right gap.");
+            False(board.IsOccupied(new GridPosition(3, 3)), "Diagonal piece filled its lower-left gap.");
+        }
+
         private static void CompletedRowClearsAndScores()
         {
             var occupied = new List<GridPosition>();
@@ -83,6 +97,28 @@ namespace PocketGrove.Engine.Tests
             Equal(11, result.ScoreDelta, "Unexpected score for one placed cell and one cleared line.");
             Equal(0, game.Board.OccupiedCellCount(), "Cleared row still contains occupied cells.");
             Equal(1, result.Combo, "First clearing move should start combo one.");
+        }
+
+        private static void CompletedColumnClearsAndScores()
+        {
+            var occupied = new List<GridPosition>();
+            for (var row = 0; row < 7; row++)
+            {
+                occupied.Add(new GridPosition(row, 0));
+            }
+
+            var game = new PuzzleGame(
+                11u,
+                new BoardState(occupied: occupied),
+                new[] { PieceLibrary.Single });
+
+            var result = game.PlacePiece(0, new GridPosition(7, 0));
+
+            Equal(0, result.Placement.ClearedRows.Count, "Expected no completed row.");
+            Equal(1, result.Placement.ClearedColumns.Count, "Expected one completed column.");
+            Equal(11, result.ScoreDelta, "Unexpected score for one placed cell and one cleared column.");
+            Equal(0, game.Board.OccupiedCellCount(), "Cleared column still contains occupied cells.");
+            Equal(1, result.Combo, "First column-clearing move should start combo one.");
         }
 
         private static void RowAndColumnClearSimultaneously()

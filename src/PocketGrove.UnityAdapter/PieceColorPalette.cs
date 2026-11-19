@@ -30,6 +30,8 @@ namespace PocketGrove.UnityAdapter
                     return "#6772E5";
                 case "t-4":
                     return "#A855F7";
+                case "diagonal-down-right-2":
+                    return "#2DD4BF";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(pieceId), pieceId, "No color is configured for this piece type.");
             }

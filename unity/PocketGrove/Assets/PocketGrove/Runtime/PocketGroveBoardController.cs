@@ -42,6 +42,8 @@ namespace PocketGrove.Gameplay
         private Texture2D _filledCellTexture = null!;
         private Texture2D _illegalPreviewTexture = null!;
         private Texture2D _accentTexture = null!;
+        private Texture2D _highlightTexture = null!;
+        private Texture2D _shadowTexture = null!;
         private GUIStyle _titleStyle = null!;
         private GUIStyle _scoreStyle = null!;
         private GUIStyle _bodyStyle = null!;
@@ -77,6 +79,8 @@ namespace PocketGrove.Gameplay
             Destroy(_filledCellTexture);
             Destroy(_illegalPreviewTexture);
             Destroy(_accentTexture);
+            Destroy(_highlightTexture);
+            Destroy(_shadowTexture);
             foreach (var texture in _pieceTextures.Values)
             {
                 Destroy(texture);
@@ -157,7 +161,14 @@ namespace PocketGrove.Gameplay
                 {
                     var cellRect = CellRect(row, column, 5f);
                     var occupied = _game.Board.IsOccupied(new GridPosition(row, column));
-                    GUI.DrawTexture(cellRect, occupied ? TextureForPieceId(_boardPieceIds[row, column]) : _emptyCellTexture);
+                    if (occupied)
+                    {
+                        DrawBlockCell(cellRect, TextureForPieceId(_boardPieceIds[row, column]));
+                    }
+                    else
+                    {
+                        GUI.DrawTexture(cellRect, _emptyCellTexture);
+                    }
                 }
             }
 
@@ -358,13 +369,13 @@ namespace PocketGrove.Gameplay
                     continue;
                 }
 
-                GUI.DrawTexture(CellRect(row, column, 8f), texture);
+                DrawBlockCell(CellRect(row, column, 8f), texture);
             }
 
             GUI.color = oldColor;
         }
 
-        private static void DrawPieceInRect(PieceDefinition piece, Rect bounds, Texture texture, float cellSize)
+        private void DrawPieceInRect(PieceDefinition piece, Rect bounds, Texture texture, float cellSize)
         {
             GetPieceSize(piece, out var rows, out var columns);
             var width = columns * cellSize;
@@ -373,18 +384,18 @@ namespace PocketGrove.Gameplay
             DrawPieceAt(piece, topLeft, texture, cellSize);
         }
 
-        private static void DrawPieceCentered(PieceDefinition piece, Vector2 center, Texture texture, float cellSize)
+        private void DrawPieceCentered(PieceDefinition piece, Vector2 center, Texture texture, float cellSize)
         {
             GetPieceSize(piece, out var rows, out var columns);
             var topLeft = new Vector2(center.x - (columns * cellSize * 0.5f), center.y - (rows * cellSize * 0.5f));
             DrawPieceAt(piece, topLeft, texture, cellSize);
         }
 
-        private static void DrawPieceAt(PieceDefinition piece, Vector2 topLeft, Texture texture, float cellSize)
+        private void DrawPieceAt(PieceDefinition piece, Vector2 topLeft, Texture texture, float cellSize)
         {
             foreach (var cell in piece.Cells)
             {
-                GUI.DrawTexture(
+                DrawBlockCell(
                     new Rect(
                         topLeft.x + (cell.Column * cellSize) + 4f,
                         topLeft.y + (cell.Row * cellSize) + 4f,
@@ -392,6 +403,34 @@ namespace PocketGrove.Gameplay
                         cellSize - 8f),
                     texture);
             }
+        }
+
+        private void DrawBlockCell(Rect rect, Texture texture)
+        {
+            var oldColor = GUI.color;
+            GUI.DrawTexture(rect, texture);
+
+            var bevel = Mathf.Max(3f, Mathf.Min(rect.width, rect.height) * 0.12f);
+            var inset = bevel * 0.55f;
+
+            GUI.color = new Color(1f, 1f, 1f, oldColor.a * 0.22f);
+            GUI.DrawTexture(new Rect(rect.x + inset, rect.y + inset, rect.width - (inset * 2f), bevel), _highlightTexture);
+            GUI.DrawTexture(new Rect(rect.x + inset, rect.y + inset, bevel, rect.height - (inset * 2f)), _highlightTexture);
+
+            GUI.color = new Color(1f, 1f, 1f, oldColor.a * 0.30f);
+            GUI.DrawTexture(new Rect(rect.x + inset, rect.yMax - bevel - inset, rect.width - (inset * 2f), bevel), _shadowTexture);
+            GUI.DrawTexture(new Rect(rect.xMax - bevel - inset, rect.y + inset, bevel, rect.height - (inset * 2f)), _shadowTexture);
+
+            GUI.color = new Color(1f, 1f, 1f, oldColor.a * 0.07f);
+            GUI.DrawTexture(
+                new Rect(
+                    rect.x + bevel,
+                    rect.y + bevel,
+                    rect.width - (bevel * 2f),
+                    rect.height - (bevel * 2f)),
+                _highlightTexture);
+
+            GUI.color = oldColor;
         }
 
         private static void GetPieceSize(PieceDefinition piece, out int rows, out int columns)
@@ -496,6 +535,8 @@ namespace PocketGrove.Gameplay
             _filledCellTexture = MakeTexture(FilledCellColor);
             _illegalPreviewTexture = MakeTexture(PreviewIllegalColor);
             _accentTexture = MakeTexture(AccentColor);
+            _highlightTexture = MakeTexture(Color.white);
+            _shadowTexture = MakeTexture(Color.black);
 
             foreach (var piece in PieceLibrary.All)
             {
