@@ -111,6 +111,7 @@ namespace PocketGrove.Gameplay
 
             if (released)
             {
+                RefreshPreview();
                 CompleteDrag();
             }
         }
