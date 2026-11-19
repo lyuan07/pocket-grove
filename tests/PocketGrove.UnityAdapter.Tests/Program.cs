@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using PocketGrove.Engine;
 using PocketGrove.UnityAdapter;
 
@@ -13,7 +14,8 @@ namespace PocketGrove.UnityAdapter.Tests
                 MapsSingleCellToBoardOrigin();
                 MapsMultiCellPieceFromItsCenter();
                 RejectsPieceThatWouldCrossBoardEdge();
-                Console.WriteLine("PASS: 3 Unity-adapter scenarios.");
+                EveryPieceTypeHasADistinctColor();
+                Console.WriteLine("PASS: 4 Unity-adapter scenarios.");
                 return 0;
             }
             catch (Exception error)
@@ -41,6 +43,19 @@ namespace PocketGrove.UnityAdapter.Tests
         {
             var mapper = new BoardCoordinateMapper(100, 200, 50);
             False(mapper.TryMapPieceCenter(500, 575, 2, 2, out _), "Piece crossing the board edge should be rejected.");
+        }
+
+        private static void EveryPieceTypeHasADistinctColor()
+        {
+            var colors = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var piece in PieceLibrary.All)
+            {
+                var color = PieceColorPalette.GetHexColor(piece.Id);
+                True(colors.Add(color), $"Piece {piece.Id} reused palette color {color}.");
+            }
+
+            Equal("#4D96FF", PieceColorPalette.GetHexColor("l-3"), "The right-facing L should be blue.");
+            Equal("#55C98A", PieceColorPalette.GetHexColor("l-3-mirror"), "The left-facing L should be green.");
         }
 
         private static void True(bool condition, string message)

@@ -17,12 +17,13 @@ namespace PocketGrove.Gameplay
         private static readonly Color PanelColor = new Color(0.105f, 0.14f, 0.16f);
         private static readonly Color EmptyCellColor = new Color(0.16f, 0.21f, 0.23f);
         private static readonly Color FilledCellColor = new Color(0.38f, 0.82f, 0.64f);
-        private static readonly Color PreviewLegalColor = new Color(0.55f, 0.95f, 0.66f, 0.72f);
         private static readonly Color PreviewIllegalColor = new Color(0.95f, 0.35f, 0.35f, 0.68f);
         private static readonly Color AccentColor = new Color(0.98f, 0.75f, 0.28f);
 
         private readonly List<int> _flashRows = new List<int>();
         private readonly List<int> _flashColumns = new List<int>();
+        private readonly Dictionary<string, Texture2D> _pieceTextures = new Dictionary<string, Texture2D>();
+        private readonly string?[,] _boardPieceIds = new string?[8, 8];
 
         private PuzzleGame _game = null!;
         private BoardCoordinateMapper _coordinateMapper = null!;
@@ -39,7 +40,6 @@ namespace PocketGrove.Gameplay
         private Texture2D _panelTexture = null!;
         private Texture2D _emptyCellTexture = null!;
         private Texture2D _filledCellTexture = null!;
-        private Texture2D _legalPreviewTexture = null!;
         private Texture2D _illegalPreviewTexture = null!;
         private Texture2D _accentTexture = null!;
         private GUIStyle _titleStyle = null!;
@@ -48,7 +48,7 @@ namespace PocketGrove.Gameplay
         private GUIStyle _centerStyle = null!;
         private GUIStyle _buttonStyle = null!;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureControllerExists()
         {
             if (FindFirstObjectByType<PocketGroveBoardController>() != null)
@@ -75,9 +75,14 @@ namespace PocketGrove.Gameplay
             Destroy(_panelTexture);
             Destroy(_emptyCellTexture);
             Destroy(_filledCellTexture);
-            Destroy(_legalPreviewTexture);
             Destroy(_illegalPreviewTexture);
             Destroy(_accentTexture);
+            foreach (var texture in _pieceTextures.Values)
+            {
+                Destroy(texture);
+            }
+
+            _pieceTextures.Clear();
         }
 
         private void Update()
@@ -151,7 +156,7 @@ namespace PocketGrove.Gameplay
                 {
                     var cellRect = CellRect(row, column, 5f);
                     var occupied = _game.Board.IsOccupied(new GridPosition(row, column));
-                    GUI.DrawTexture(cellRect, occupied ? _filledCellTexture : _emptyCellTexture);
+                    GUI.DrawTexture(cellRect, occupied ? TextureForPieceId(_boardPieceIds[row, column]) : _emptyCellTexture);
                 }
             }
 
@@ -160,7 +165,11 @@ namespace PocketGrove.Gameplay
                 var piece = _game.Tray[_dragTrayIndex];
                 if (piece != null)
                 {
-                    DrawPieceOnBoard(piece, _previewOrigin, _previewIsLegal ? _legalPreviewTexture : _illegalPreviewTexture);
+                    DrawPieceOnBoard(
+                        piece,
+                        _previewOrigin,
+                        _previewIsLegal ? TextureForPiece(piece) : _illegalPreviewTexture,
+                        _previewIsLegal ? 0.72f : 1f);
                 }
             }
 
@@ -197,7 +206,7 @@ namespace PocketGrove.Gameplay
                     continue;
                 }
 
-                DrawPieceInRect(piece, slotRect, _filledCellTexture, 58f);
+                DrawPieceInRect(piece, slotRect, TextureForPiece(piece), 58f);
             }
 
             if (_dragTrayIndex >= 0)
@@ -205,7 +214,7 @@ namespace PocketGrove.Gameplay
                 var piece = _game.Tray[_dragTrayIndex];
                 if (piece != null)
                 {
-                    DrawPieceCentered(piece, _pointerReference, _previewIsLegal ? _legalPreviewTexture : _illegalPreviewTexture, 82f);
+                    DrawPieceCentered(piece, _pointerReference, _previewIsLegal ? TextureForPiece(piece) : _illegalPreviewTexture, 82f);
                 }
             }
         }
@@ -263,7 +272,10 @@ namespace PocketGrove.Gameplay
                 return;
             }
 
+            var piece = _game.Tray[_dragTrayIndex]!;
             var result = _game.PlacePiece(_dragTrayIndex, _previewOrigin);
+            ApplyPieceColor(piece, _previewOrigin);
+            ClearVisualLines(result.Placement.ClearedRows, result.Placement.ClearedColumns);
             _flashRows.Clear();
             _flashRows.AddRange(result.Placement.ClearedRows);
             _flashColumns.Clear();
@@ -310,6 +322,7 @@ namespace PocketGrove.Gameplay
             }
 
             _game = new PuzzleGame(_seed);
+            Array.Clear(_boardPieceIds, 0, _boardPieceIds.Length);
             _flashRows.Clear();
             _flashColumns.Clear();
             _clearFlashUntil = 0f;
@@ -331,8 +344,10 @@ namespace PocketGrove.Gameplay
                 CellSize - (inset * 2f));
         }
 
-        private void DrawPieceOnBoard(PieceDefinition piece, GridPosition origin, Texture texture)
+        private void DrawPieceOnBoard(PieceDefinition piece, GridPosition origin, Texture texture, float alpha)
         {
+            var oldColor = GUI.color;
+            GUI.color = new Color(oldColor.r, oldColor.g, oldColor.b, oldColor.a * alpha);
             foreach (var relative in piece.Cells)
             {
                 var row = origin.Row + relative.Row;
@@ -344,6 +359,8 @@ namespace PocketGrove.Gameplay
 
                 GUI.DrawTexture(CellRect(row, column, 8f), texture);
             }
+
+            GUI.color = oldColor;
         }
 
         private static void DrawPieceInRect(PieceDefinition piece, Rect bounds, Texture texture, float cellSize)
@@ -385,6 +402,45 @@ namespace PocketGrove.Gameplay
                 rows = Math.Max(rows, cell.Row + 1);
                 columns = Math.Max(columns, cell.Column + 1);
             }
+        }
+
+        private void ApplyPieceColor(PieceDefinition piece, GridPosition origin)
+        {
+            foreach (var relative in piece.Cells)
+            {
+                _boardPieceIds[origin.Row + relative.Row, origin.Column + relative.Column] = piece.Id;
+            }
+        }
+
+        private void ClearVisualLines(IReadOnlyList<int> rows, IReadOnlyList<int> columns)
+        {
+            foreach (var row in rows)
+            {
+                for (var column = 0; column < _boardPieceIds.GetLength(1); column++)
+                {
+                    _boardPieceIds[row, column] = null;
+                }
+            }
+
+            foreach (var column in columns)
+            {
+                for (var row = 0; row < _boardPieceIds.GetLength(0); row++)
+                {
+                    _boardPieceIds[row, column] = null;
+                }
+            }
+        }
+
+        private Texture2D TextureForPiece(PieceDefinition piece)
+        {
+            return TextureForPieceId(piece.Id);
+        }
+
+        private Texture2D TextureForPieceId(string? pieceId)
+        {
+            return pieceId != null && _pieceTextures.TryGetValue(pieceId, out var texture)
+                ? texture
+                : _filledCellTexture;
         }
 
         private Vector2 ScreenToReference(Vector2 screenPosition)
@@ -437,9 +493,19 @@ namespace PocketGrove.Gameplay
             _panelTexture = MakeTexture(PanelColor);
             _emptyCellTexture = MakeTexture(EmptyCellColor);
             _filledCellTexture = MakeTexture(FilledCellColor);
-            _legalPreviewTexture = MakeTexture(PreviewLegalColor);
             _illegalPreviewTexture = MakeTexture(PreviewIllegalColor);
             _accentTexture = MakeTexture(AccentColor);
+
+            foreach (var piece in PieceLibrary.All)
+            {
+                var hexColor = PieceColorPalette.GetHexColor(piece.Id);
+                if (!ColorUtility.TryParseHtmlString(hexColor, out var color))
+                {
+                    throw new InvalidOperationException($"Invalid palette color {hexColor} for {piece.Id}.");
+                }
+
+                _pieceTextures.Add(piece.Id, MakeTexture(color));
+            }
         }
 
         private void EnsureStyles()

@@ -16,6 +16,8 @@ The deterministic engine is playable through a portrait Unity interface on Andro
 - Present the 8×8 board and three-piece tray in a portrait layout.
 - Translate screen input into engine grid coordinates without adding Unity dependencies to the engine.
 - Show legal and illegal placement feedback during a drag.
+- Give every piece type a distinct, Tetris-inspired color. The right-facing L is blue and the left-facing L is green.
+- Preserve a piece's color after placement until its cells are cleared. Keep illegal placement feedback red.
 - Submit legal placements to the engine and expose score, combo, seed, move count, line clears, tray refresh, game over, and restart.
 - Use original placeholder colors and shapes only.
 - Produce a local ARM64 Android development APK.
@@ -29,19 +31,20 @@ The deterministic engine is playable through a portrait Unity interface on Andro
 - [ ] A fresh run is playable from start to game over in the Unity editor.
 - [x] A fresh run is playable on an Android emulator or test device.
 - [x] Legal and illegal touch placements match the engine.
+- [x] Every piece type has a distinct color; placed pieces retain that color and illegal previews remain red.
 - [ ] Simultaneous row and column clearing renders correctly.
 - [x] Displayed score and combo match the engine.
 - [x] Restart begins a clean run with a recorded nonzero seed.
 - [x] Unity UI delegates placement, scoring, clearing, and game-over rules to the engine.
 - [x] `./scripts/test-engine.sh` still passes all eight scenarios.
-- [x] The three screen-to-grid adapter tests pass.
+- [x] The three screen-to-grid adapter tests and palette coverage test pass.
 - [x] No Block Blast or Pokémon assets, names, UI, or copied code appear.
 - [x] The implementation and build log are committed and pushed to the private repository branch.
 
 ## Verification
 
 - `./scripts/test-engine.sh` passes eight deterministic engine scenarios.
-- `./scripts/test-unity-adapter.sh` passes three coordinate-mapping scenarios.
+- `./scripts/test-unity-adapter.sh` passes three coordinate-mapping scenarios and one palette coverage scenario.
 - `./scripts/build-android.sh` produces `unity/PocketGrove/Builds/Android/PocketGrove-dev.apk`.
 - Android 15 ARM64 emulator test: install succeeded; the app rendered the 8×8 board and tray; one legal drag changed score from 0 to 2 and move count from 0 to 1; an invalid drag left those values and the board unchanged; a deterministic run reached game over after 26 moves at score 121; a three-column clear rendered, increased score from 51 to 85, and displayed combo 1; restart created a clean board at score 0 and move 0 with new nonzero seed 2612246663. Recent `Unity:E` output was empty after the initial interaction test.
 
