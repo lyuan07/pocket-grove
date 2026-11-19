@@ -284,9 +284,15 @@ namespace PocketGrove.Gameplay
                 return;
             }
 
-            var piece = _game.Tray[_dragTrayIndex]!;
-            var result = _game.PlacePiece(_dragTrayIndex, _previewOrigin);
-            ApplyPieceColor(piece, _previewOrigin);
+            PlacePieceAndUpdateVisuals(_dragTrayIndex, _previewOrigin);
+            CancelDrag(false);
+        }
+
+        private MoveResult PlacePieceAndUpdateVisuals(int trayIndex, GridPosition origin, float clearFlashSeconds = 0.42f)
+        {
+            var piece = _game.Tray[trayIndex]!;
+            var result = _game.PlacePiece(trayIndex, origin);
+            ApplyPieceColor(piece, origin);
             ClearVisualLines(result.Placement.ClearedRows, result.Placement.ClearedColumns);
             _flashRows.Clear();
             _flashRows.AddRange(result.Placement.ClearedRows);
@@ -295,7 +301,7 @@ namespace PocketGrove.Gameplay
 
             if (result.Placement.ClearedLineCount > 0)
             {
-                _clearFlashUntil = Time.unscaledTime + 0.42f;
+                _clearFlashUntil = Time.unscaledTime + clearFlashSeconds;
                 _message = result.Combo > 1
                     ? $"Combo {result.Combo}! +{result.ScoreDelta}"
                     : $"Line clear! +{result.ScoreDelta}";
@@ -310,7 +316,7 @@ namespace PocketGrove.Gameplay
                 _message = "No remaining piece fits";
             }
 
-            CancelDrag(false);
+            return result;
         }
 
         private void CancelDrag(bool resetMessage = false)
@@ -327,13 +333,19 @@ namespace PocketGrove.Gameplay
         private void StartNewGame()
         {
             var ticks = unchecked((uint)DateTime.UtcNow.Ticks);
-            _seed = ticks ^ unchecked((uint)Environment.TickCount);
-            if (_seed == 0)
+            var seed = ticks ^ unchecked((uint)Environment.TickCount);
+            if (seed == 0)
             {
-                _seed = 1;
+                seed = 1;
             }
 
-            _game = new PuzzleGame(_seed);
+            StartGame(seed);
+        }
+
+        private void StartGame(uint seed)
+        {
+            _seed = seed;
+            _game = new PuzzleGame(seed);
             Array.Clear(_boardPieceIds, 0, _boardPieceIds.Length);
             _flashRows.Clear();
             _flashColumns.Clear();
@@ -341,6 +353,87 @@ namespace PocketGrove.Gameplay
             _message = "Drag a piece onto the board";
             CancelDrag();
         }
+
+#if UNITY_EDITOR
+        public void RunEditorFullRunVerification()
+        {
+            StartGame(2025121447u);
+            var moves = new[]
+            {
+                new EditorVerificationMove(2, 2, 1),
+                new EditorVerificationMove(1, 6, 3),
+                new EditorVerificationMove(0, 1, 4),
+                new EditorVerificationMove(1, 4, 6),
+                new EditorVerificationMove(0, 4, 1),
+                new EditorVerificationMove(2, 5, 0),
+                new EditorVerificationMove(1, 3, 3),
+                new EditorVerificationMove(0, 0, 6),
+                new EditorVerificationMove(2, 0, 2),
+                new EditorVerificationMove(1, 7, 3)
+            };
+
+            foreach (var move in moves)
+            {
+                PlacePieceAndUpdateVisuals(move.TrayIndex, new GridPosition(move.Row, move.Column));
+            }
+
+            if (!_game.IsGameOver)
+            {
+                throw new InvalidOperationException("Editor full-run verification did not reach game over.");
+            }
+
+            Debug.Log($"Pocket Grove editor full-run verified: seed {_seed}, score {_game.Score}, moves {_game.MoveCount}, game over {_game.IsGameOver}.");
+        }
+
+        public void RunEditorSimultaneousClearVerification()
+        {
+            const uint seed = 1u;
+            var occupied = new List<GridPosition>();
+            for (var index = 1; index < 8; index++)
+            {
+                occupied.Add(new GridPosition(0, index));
+                occupied.Add(new GridPosition(index, 0));
+            }
+
+            _seed = seed;
+            _game = new PuzzleGame(seed, new BoardState(8, 8, occupied), new[] { PieceLibrary.Single });
+            Array.Clear(_boardPieceIds, 0, _boardPieceIds.Length);
+            foreach (var cell in occupied)
+            {
+                _boardPieceIds[cell.Row, cell.Column] = PieceLibrary.Single.Id;
+            }
+
+            _flashRows.Clear();
+            _flashColumns.Clear();
+            _clearFlashUntil = 0f;
+            CancelDrag();
+
+            var result = PlacePieceAndUpdateVisuals(0, new GridPosition(0, 0), 10f);
+            if (result.Placement.ClearedRows.Count != 1 ||
+                result.Placement.ClearedRows[0] != 0 ||
+                result.Placement.ClearedColumns.Count != 1 ||
+                result.Placement.ClearedColumns[0] != 0)
+            {
+                throw new InvalidOperationException("Editor simultaneous-clear verification did not clear row 0 and column 0.");
+            }
+
+            Debug.Log($"Pocket Grove editor simultaneous clear verified: row 0, column 0, score {_game.Score}, combo {_game.Combo}.");
+        }
+
+        private readonly struct EditorVerificationMove
+        {
+            public EditorVerificationMove(int trayIndex, int row, int column)
+            {
+                TrayIndex = trayIndex;
+                Row = row;
+                Column = column;
+            }
+
+            public int TrayIndex { get; }
+            public int Row { get; }
+            public int Column { get; }
+        }
+#endif
 
         private static Rect TraySlotRect(int index)
         {

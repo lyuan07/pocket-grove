@@ -21,6 +21,7 @@ namespace PocketGrove.Engine.Tests
                 Run("consecutive clears earn and reset combo", ConsecutiveClearsEarnAndResetCombo);
                 Run("tray refreshes after third piece", TrayRefreshesAfterThirdPiece);
                 Run("game over requires no legal remaining piece", GameOverRequiresNoLegalRemainingPiece);
+                Run("recorded editor run reaches game over", RecordedEditorRunReachesGameOver);
                 Run("zero seed is rejected", ZeroSeedIsRejected);
 
                 Console.WriteLine($"PASS: {Passed.Count} deterministic puzzle-engine scenarios.");
@@ -205,6 +206,33 @@ namespace PocketGrove.Engine.Tests
 
             var playable = new PuzzleGame(21u, new BoardState(occupied: occupied), new[] { PieceLibrary.Single });
             False(playable.IsGameOver, "Game should continue when one remaining piece fits.");
+        }
+
+        private static void RecordedEditorRunReachesGameOver()
+        {
+            var game = new PuzzleGame(2025121447u);
+            var moves = new[]
+            {
+                (TrayIndex: 2, Row: 2, Column: 1),
+                (TrayIndex: 1, Row: 6, Column: 3),
+                (TrayIndex: 0, Row: 1, Column: 4),
+                (TrayIndex: 1, Row: 4, Column: 6),
+                (TrayIndex: 0, Row: 4, Column: 1),
+                (TrayIndex: 2, Row: 5, Column: 0),
+                (TrayIndex: 1, Row: 3, Column: 3),
+                (TrayIndex: 0, Row: 0, Column: 6),
+                (TrayIndex: 2, Row: 0, Column: 2),
+                (TrayIndex: 1, Row: 7, Column: 3)
+            };
+
+            foreach (var move in moves)
+            {
+                game.PlacePiece(move.TrayIndex, new GridPosition(move.Row, move.Column));
+            }
+
+            True(game.IsGameOver, "Recorded editor run did not reach game over.");
+            Equal(10, game.MoveCount, "Recorded editor run ended after an unexpected number of moves.");
+            Equal(25, game.Score, "Recorded editor run ended with an unexpected score.");
         }
 
         private static void ZeroSeedIsRejected()
