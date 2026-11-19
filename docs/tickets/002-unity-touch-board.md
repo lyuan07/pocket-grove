@@ -17,8 +17,10 @@ The deterministic engine is playable through a portrait Unity interface on Andro
 - Translate screen input into engine grid coordinates without adding Unity dependencies to the engine.
 - Show legal and illegal placement feedback during a drag.
 - Give every piece type a distinct, Tetris-inspired color. The right-facing L is blue and the left-facing L is green.
+- Give occupied blocks an original beveled treatment that reads as dimensional without copying Block Blast assets or UI.
+- Include a two-cell down-right diagonal piece with occupied cells at its upper-left and lower-right corners.
 - Preserve a piece's color after placement until its cells are cleared. Keep illegal placement feedback red.
-- Submit legal placements to the engine and expose score, combo, seed, move count, line clears, tray refresh, game over, and restart.
+- Submit legal placements to the engine and expose score, combo, seed, move count, horizontal-row clears, vertical-column clears, tray refresh, game over, and restart.
 - Use original placeholder colors and shapes only.
 - Produce a local ARM64 Android development APK.
 
@@ -32,22 +34,26 @@ The deterministic engine is playable through a portrait Unity interface on Andro
 - [x] A fresh run is playable on an Android emulator or test device.
 - [x] Legal and illegal touch placements match the engine.
 - [x] Every piece type has a distinct color; placed pieces retain that color and illegal previews remain red.
+- [x] Occupied board, tray, preview, and drag cells use the original beveled treatment.
+- [x] The two-cell down-right diagonal renders and can be placed as two diagonally adjacent cells.
+- [x] Completed horizontal rows and vertical columns both clear and score through the engine.
 - [ ] Simultaneous row and column clearing renders correctly.
 - [x] Displayed score and combo match the engine.
 - [x] Restart begins a clean run with a recorded nonzero seed.
 - [x] Unity UI delegates placement, scoring, clearing, and game-over rules to the engine.
-- [x] `./scripts/test-engine.sh` still passes all eight scenarios.
+- [x] `./scripts/test-engine.sh` passes all ten scenarios.
 - [x] The three screen-to-grid adapter tests and palette coverage test pass.
 - [x] No Block Blast or Pokémon assets, names, UI, or copied code appear.
 - [x] The implementation and build log are committed and pushed to the private repository branch.
 
 ## Verification
 
-- `./scripts/test-engine.sh` passes eight deterministic engine scenarios.
+- `./scripts/test-engine.sh` passes ten deterministic engine scenarios, including dedicated diagonal-geometry and completed-column-clear tests.
 - `./scripts/test-unity-adapter.sh` passes three coordinate-mapping scenarios and one palette coverage scenario.
 - `./scripts/build-android.sh` produces `unity/PocketGrove/Builds/Android/PocketGrove-dev.apk`.
 - Android 15 ARM64 emulator test: install succeeded; the app rendered the 8×8 board and tray; one legal drag changed score from 0 to 2 and move count from 0 to 1; an invalid drag left those values and the board unchanged; a deterministic run reached game over after 26 moves at score 121; a three-column clear rendered, increased score from 51 to 85, and displayed combo 1; restart created a clean board at score 0 and move 0 with new nonzero seed 2612246663. Recent `Unity:E` output was empty after the initial interaction test.
 - Android 16 ARM64 emulator color test: the tray rendered distinct yellow, cyan, and amber piece types; a yellow single-cell piece placed successfully, remained yellow on the board, and changed score and move count from 0 to 1. No `Unity:E` or `AndroidRuntime:E` output appeared. The test also exposed and fixed a release-position edge case by recalculating placement at the exact drop point.
+- Android 15 ARM64 polish test: the tray and board rendered the original beveled treatment. The teal two-cell diagonal appeared in the tray, placed as two down-right diagonal cells, changed score from 0 to 2 and move count from 0 to 1, and produced no `Unity:E` or `AndroidRuntime:E` output.
 
 GitHub issue #2 remains open for a full run in the Unity editor and a specifically simultaneous row-and-column clear render.
 
