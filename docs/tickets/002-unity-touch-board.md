@@ -47,6 +47,7 @@ The deterministic engine is playable through a portrait Unity interface on Andro
 - `./scripts/test-unity-adapter.sh` passes three coordinate-mapping scenarios and one palette coverage scenario.
 - `./scripts/build-android.sh` produces `unity/PocketGrove/Builds/Android/PocketGrove-dev.apk`.
 - Android 15 ARM64 emulator test: install succeeded; the app rendered the 8×8 board and tray; one legal drag changed score from 0 to 2 and move count from 0 to 1; an invalid drag left those values and the board unchanged; a deterministic run reached game over after 26 moves at score 121; a three-column clear rendered, increased score from 51 to 85, and displayed combo 1; restart created a clean board at score 0 and move 0 with new nonzero seed 2612246663. Recent `Unity:E` output was empty after the initial interaction test.
+- Android 16 ARM64 emulator color test: the tray rendered distinct yellow, cyan, and amber piece types; a yellow single-cell piece placed successfully, remained yellow on the board, and changed score and move count from 0 to 1. No `Unity:E` or `AndroidRuntime:E` output appeared. The test also exposed and fixed a release-position edge case by recalculating placement at the exact drop point.
 
 GitHub issue #2 remains open for a full run in the Unity editor and a specifically simultaneous row-and-column clear render.
 

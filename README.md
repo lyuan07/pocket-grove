@@ -21,7 +21,7 @@ Build the local Android development APK with Unity 6.3 LTS:
 
 ## Status
 
-The engine passes eight deterministic scenarios, and the Unity adapter passes three coordinate-mapping scenarios plus one palette coverage scenario. On an Android 15 ARM64 emulator, a deterministic 26-move run reached game over, invalid placement left state unchanged, line-clear and combo feedback matched the engine, and restart created a clean run with a new nonzero seed. Linda also confirmed that the first development APK runs on a physical Android phone; the device model and Android version were not recorded. A full Unity-editor run and a specifically simultaneous row-and-column clear render remain open in [GitHub issue #2](https://github.com/lyuan07/pocket-grove/issues/2).
+The engine passes eight deterministic scenarios, and the Unity adapter passes three coordinate-mapping scenarios plus one palette coverage scenario. Android emulator tests verify the full run lifecycle and the new color behavior: distinct piece types render in different colors, and a placed piece keeps its color on the board. Linda also confirmed that the first development APK runs on a physical Android phone; the device model and Android version were not recorded. A full Unity-editor run and a specifically simultaneous row-and-column clear render remain open in [GitHub issue #2](https://github.com/lyuan07/pocket-grove/issues/2).
 
 Creature progression, analytics, ads, chance mechanics, publishing, and finished art remain out of scope. The next action is to complete the two remaining issue #2 checks; the creature-care loop follows only after that milestone is verified.
 
