@@ -1,0 +1,17 @@
+# Build log — 2026-11-19 — Pocket Grove — Notion documentation cleanup
+
+- **Status:** Verified by Notion readback after the write.
+- **Customer/problem and hypothesis:** Pocket Grove's project home and build handoff repeated product context, research, decisions, technical history, and proposed features. A compact home with focused owner pages should reduce agent context use and stale duplication without losing evidence.
+- **What changed:** Kept the existing Pocket Grove project record as the home. Added focused pages for the product brief, gameplay and progression, decisions and open questions, and research and evidence. Repurposed the existing build-handoff page as the versions, builds, and testing page so its URL and history remain intact. The home now routes readers to each owner page, GitHub, the private APK, the publishing queue, and related experiments. Updated the agent-readable documentation standard with scanner-ready checks. Reconciled this project document with the verified 11 engine and four adapter scenarios, closed issue #2, and completed Unity-editor checks.
+- **What was requested but not shipped:** No documentation scanner, scheduled audit, gameplay change, creature feature, analytics, ad integration, publication, or public release was created.
+- **Decision/tradeoffs (and why):** Used ordinary child pages instead of a new documentation database. Did not create an empty Pocket Grove publishing page because no Pocket Grove editorial record exists. Kept the Creature Companion and Portable LLM Harness as separate projects and linked them as related work.
+- **Human work/time:** The user defined the retrieval, token-efficiency, and preservation requirements. Other human time was not measured.
+- **Agent work/time:** Not measured.
+- **Model/API costs, infra costs, other:** Not measured. No paid service was activated.
+- **Tests actually run/results:** Re-fetched the home, all five focused pages, and the documentation standard. Checked titles, hierarchy, return links, current status, exact versions, hashes, source links, uncertainty labels, and project properties. Repository checks included stale-phrase searches and `git diff --check`.
+- **What failed/rework/risks:** The first Notion content-replacement call used the wrong parameter and failed before changing page content; the corrected call succeeded. The local Unity project still contains an untracked `ProjectSettings/PackageManagerSettings.asset` that is not part of the verified remote branch. Token savings and retrieval time are not measured.
+- **Business/user effect and baseline:** Expected context use is lower because agents can read the home and one owner page instead of two long mixed-purpose pages. The before/after token and reading-time effect is not measured.
+- **Evidence (commits/PR/issues/screenshots/user feedback):** [Pocket Grove project home](https://app.notion.com/p/40a1a8cbee9381f583e2d1659e92d3ab); [agent-readable documentation standard](https://app.notion.com/p/41d1a8cbee938137ad42efd1898133b0); private Pocket Grove repository.
+- **Confidentiality/publishing limits:** Private by default. The APK stays in owner-only Google Drive storage. No editorial record is approved or published.
+- **Next smallest experiment:** Choose either puzzle polish or the creature-care slice and define its acceptance criteria before implementation.
+- **Notion scorecard updated?** Yes. The existing project record remains `In progress`, and every changed Notion page was fetched after the write.
