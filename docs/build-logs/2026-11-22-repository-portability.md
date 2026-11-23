@@ -14,4 +14,4 @@
 - **Evidence:** [Private Pocket Grove repository](https://github.com/lyuan07/pocket-grove), commit `7fdf795`, fresh-clone test output, and this build log.
 - **Confidentiality/publishing limits:** Private by default. Do not commit APKs, Unity caches, device logs, private screenshots, or licensed game assets.
 - **Next smallest experiment:** Clone the active branch on the Mac Studio, install Unity `6000.3.28f1`, and run the .NET, Unity editor, and Android build checks.
-- **Notion scorecard updated?** Pending at the time this file was created.
+- **Notion scorecard updated?** Yes. The versions page now records the tracked Unity setting, current remote head, and fresh-clone results, and it was fetched after the write.
