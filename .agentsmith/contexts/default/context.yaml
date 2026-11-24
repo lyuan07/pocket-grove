@@ -1,0 +1,24 @@
+meta:
+  workdir: "."
+  type: [game]
+  purpose: "Original block-placement puzzle with a creature sanctuary."
+
+methodology:
+  version: "2.1.0"
+
+stack:
+  lang: C#
+  image: mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim
+  testing: [.NET]
+
+verify:
+  - label: test engine
+    command: DOTNET_COMMAND=dotnet DOTNET_ROOT=/usr/share/dotnet ./scripts/test-engine.sh
+  - label: test Unity adapter
+    command: DOTNET_COMMAND=dotnet DOTNET_ROOT=/usr/share/dotnet ./scripts/test-unity-adapter.sh
+
+gate: project
+
+quality:
+  principles: [small-changes, regression-tests, no-secrets]
+  scope: "Use the repository's AGENTS.md and record any Unity or device checks still needed."
